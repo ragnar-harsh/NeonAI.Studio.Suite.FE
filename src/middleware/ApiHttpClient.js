@@ -5,10 +5,9 @@ import { normalizeError, isSilentError } from './ErrorHandler';
 
 const ApiHttpClient = axios.create({
   baseURL: import.meta.env.REACT_APP_API_URL || 'http://ragnar:8000',
-  timeout: 30000, // fail fast instead of hanging
+  timeout: 30000,
 });
 
-// ---- Request interceptor ----
 ApiHttpClient.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
@@ -24,30 +23,36 @@ ApiHttpClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// ---- Response interceptor ----
 ApiHttpClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    // Let canceled requests bubble up silently
-    if (isSilentError(error)) return Promise.reject(error);
+    // The ENTIRE interceptor must never throw — otherwise every
+    // consumer's `.catch` is bypassed and React crashes on boot.
+    try {
+      if (isSilentError(error)) return Promise.reject(error);
 
-    // Normalize → attaches userMessage / userTitle / status
-    const { title, message, status } = normalizeError(error);
+      const { title, message, status } = normalizeError(error);
+      const silent = error?.config?.__silent === true;
 
-    // Allow individual requests to opt out of the global toast
-    // usage: ApiHttpClient.get(url, { __silent: true })  (custom flag)
-    const silent = error?.config?.__silent === true;
+      if (!silent) {
+        try {
+          // toast() can throw if ToastProvider isn't mounted yet
+          // (e.g. health check fires before the provider renders).
+          toast.error(title, message);
+        } catch {
+          // swallow toast failures — never crash the app over a toast
+        }
+      }
 
-    if (!silent) {
-      toast.error(title, message);
+      if (status === 401) {
+        // localStorage.removeItem('token');
+        // window.location.href = '/login';
+      }
+    } catch {
+      // swallow any unexpected interceptor error
     }
 
-    // Global 401 handling
-    if (status === 401) {
-      // localStorage.removeItem('token');
-      // window.location.href = '/login';
-    }
-
+    // Always reject with the original error so callers can inspect it.
     return Promise.reject(error);
   }
 );
