@@ -94,7 +94,7 @@ export const FeaturesSection = () => {
           animate={isVisible ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.7 }}
         >
-          <Box textAlign="center" mb={6}>
+          <Box textalign="center" mb={6}>
             <Typography 
               variant="overline" 
               sx={{ 

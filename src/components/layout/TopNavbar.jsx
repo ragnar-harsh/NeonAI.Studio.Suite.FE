@@ -13,6 +13,7 @@ import {
   ListItemIcon,
   Tooltip,
   Badge,
+  CircularProgress,
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import MenuOpenIcon from '@mui/icons-material/MenuOpen';
@@ -22,18 +23,41 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import SettingsIcon from '@mui/icons-material/Settings';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { logoutUser, selectAuthStatus } from '../../redux/AuthSlice';
+import { selectUser } from '../../redux/UserSlice';
 
 const NAVBAR_HEIGHT = 64;
 
 const TopNavbar = ({ onToggleSidebar, isMobile }) => {
-
-
   const [anchorEl, setAnchorEl] = useState(null);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const open = Boolean(anchorEl);
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+
+  const user = useSelector(selectUser);
+  const authStatus = useSelector(selectAuthStatus);
 
   const handleOpen = (e) => setAnchorEl(e.currentTarget);
   const handleClose = () => setAnchorEl(null);
+
+  const handleLogout = async () => {
+    handleClose();
+    setIsLoggingOut(true);
+    try {
+      await dispatch(logoutUser()).unwrap();
+    } catch (_) {
+      // Thunk already swallows network errors and clears state,
+      // but unwrap() rethrows rejections — ignore, we still redirect.
+    } finally {
+      setIsLoggingOut(false);
+      navigate('/login', { replace: true });
+    }
+  };
+
+  // Avatar initial: prefer name's first letter, fall back to username, then "U"
+  const initial = (user?.name?.[0] || user?.username?.[0] || 'U').toUpperCase();
 
   return (
     <AppBar
@@ -90,7 +114,7 @@ const TopNavbar = ({ onToggleSidebar, isMobile }) => {
               letterSpacing: 0.5,
               cursor: 'pointer'
             }}
-            onClick={() => {navigate('/')}}
+            onClick={() => { navigate('/'); }}
           >
             Neon·RAG Studio
           </Typography>
@@ -124,7 +148,7 @@ const TopNavbar = ({ onToggleSidebar, isMobile }) => {
               color: '#000',
             }}
           >
-            U
+            {initial}
           </Avatar>
         </IconButton>
 
@@ -147,24 +171,44 @@ const TopNavbar = ({ onToggleSidebar, isMobile }) => {
             },
           }}
         >
-          <MenuItem onClick={handleClose}>
+          {/* User identity header */}
+          {user && (
+            <Box sx={{ px: 2, py: 1.5 }}>
+              <Typography variant="body2" sx={{ fontWeight: 600, color: '#fff' }}>
+                {user.name || user.username}
+              </Typography>
+              <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.55)' }}>
+                {user.email}
+              </Typography>
+            </Box>
+          )}
+          {user && <Divider sx={{ borderColor: 'rgba(255,255,255,0.1)' }} />}
+
+          <MenuItem onClick={() => { handleClose(); navigate('/profile'); }}>
             <ListItemIcon>
               <PersonIcon fontSize="small" sx={{ color: '#00e5ff' }} />
             </ListItemIcon>
             Profile
           </MenuItem>
-          <MenuItem onClick={handleClose}>
+          <MenuItem onClick={() => { handleClose(); navigate('/settings'); }}>
             <ListItemIcon>
               <SettingsIcon fontSize="small" sx={{ color: '#00e5ff' }} />
             </ListItemIcon>
             Settings
           </MenuItem>
           <Divider sx={{ borderColor: 'rgba(255,255,255,0.1)' }} />
-          <MenuItem onClick={handleClose}>
+          <MenuItem
+            onClick={handleLogout}
+            disabled={isLoggingOut || authStatus === 'loading'}
+          >
             <ListItemIcon>
-              <LogoutIcon fontSize="small" sx={{ color: '#ff5c8a' }} />
+              {isLoggingOut ? (
+                <CircularProgress size={16} sx={{ color: '#ff5c8a' }} />
+              ) : (
+                <LogoutIcon fontSize="small" sx={{ color: '#ff5c8a' }} />
+              )}
             </ListItemIcon>
-            Logout
+            {isLoggingOut ? 'Logging out…' : 'Logout'}
           </MenuItem>
         </Menu>
       </Toolbar>

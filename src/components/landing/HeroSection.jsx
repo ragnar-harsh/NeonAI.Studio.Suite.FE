@@ -87,7 +87,7 @@ export const HeroSection = () => {
         style={{ width: '100%' }}
       >
         <GlassContainer maxWidth="lg">
-          <Box textAlign="center" py={{ xs: 2, md: 4 }}>
+          <Box textalign='center' py={{ xs: 2, md: 4 }}>
             <motion.div variants={itemVariants}>
               <Chip 
                 icon={<AutoAwesome sx={{ color: '#00e5ff' }} />}
@@ -148,7 +148,7 @@ export const HeroSection = () => {
               <Stack 
                 direction={{ xs: 'column', sm: 'row' }} 
                 spacing={3} 
-                justifyContent="center"
+                justifycontent="center"
                 sx={{ mb: 4 }}
               >
                 <NeonButton 
@@ -184,7 +184,7 @@ export const HeroSection = () => {
               <Stack 
                 direction={{ xs: 'column', sm: 'row' }} 
                 spacing={2} 
-                justifyContent="center"
+                justifycontent="center"
                 sx={{ flexWrap: 'wrap', gap: 1 }}
               >
                 <Chip 

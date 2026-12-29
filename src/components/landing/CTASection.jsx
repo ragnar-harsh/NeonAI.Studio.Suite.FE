@@ -72,7 +72,7 @@ export const CTASection = () => {
             <Stack 
               direction={{ xs: 'column', sm: 'row' }} 
               spacing={3} 
-              justifyContent="center"
+              justifycontent="center"
             >
               <NeonButton 
                 variant="contained" 

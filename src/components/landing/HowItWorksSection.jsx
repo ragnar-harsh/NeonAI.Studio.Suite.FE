@@ -54,7 +54,7 @@ export const HowItWorksSection = () => {
           animate={isVisible ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.7 }}
         >
-          <Box textAlign="center" mb={6}>
+          <Box textalign="center" mb={6}>
             <Typography 
               variant="overline" 
               sx={{ 
@@ -89,7 +89,7 @@ export const HowItWorksSection = () => {
           </Box>
         </motion.div>
 
-        <Grid container spacing={4} alignItems="center">
+        <Grid container spacing={4} alignitems="center">
           <Grid item xs={12} md={6}>
             <Paper sx={{ 
               p: 4,
@@ -102,7 +102,7 @@ export const HowItWorksSection = () => {
                 {steps.map((step, index) => (
                   <Step key={index} active={true}>
                     <StepLabel
-                      StepIconComponent={() => (
+                      stepiconcomponent={() => (
                         <Box sx={{ 
                           display: 'flex', 
                           alignItems: 'center', 
